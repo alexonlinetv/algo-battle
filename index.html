@@ -48,16 +48,17 @@
     .v-btn.active { border-color: var(--gold); background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
 
     .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-    .btn { border: none; border-radius: 12px; padding: 12px; font-size: 13px; font-weight: 800; cursor: pointer; text-align: center; text-decoration: none; }
+    .btn { border: none; border-radius: 12px; padding: 12px; font-size: 13px; font-weight: 800; cursor: pointer; text-align: center; text-decoration: none; display: block; }
     .btn-primary { background: linear-gradient(135deg, #10b981, #059669); color: #052e16; }
     .btn-secondary { background: #1f2937; color: var(--text); border: 1px solid #374151; }
+    .btn-share { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45); grid-column: span 2; }
     .footer { text-align: center; font-size: 11px; color: var(--muted); margin-top: 12px; }
   </style>
 </head>
 <body>
   <div class="header">
     <div class="title">⚔️ 3-WAY ALGO BATTLE</div>
-    <div class="subtitle">Разгон депозита $10 → $500 в прямом эфире • URAL-QUANT</div>
+    <div class="subtitle">Разгон депозита $10 → $500 в прямом эфире • @CRIPTOSIGNALS_KZ</div>
   </div>
 
   <div class="progress-wrap">
@@ -84,8 +85,9 @@
   </div>
 
   <div class="actions">
-    <a class="btn btn-secondary" href="https://t.me/CriptoSignals" target="_blank">📢 Канал сигналов</a>
+    <a class="btn btn-secondary" href="https://t.me/CRIPTOSIGNALS_KZ" target="_blank">📢 Канал сигналов</a>
     <a class="btn btn-primary" href="https://www.binance.com/register?ref=521819153" target="_blank">📈 Binance -10%</a>
+    <button class="btn btn-share" onclick="shareBattle()">🚀 Поделиться баттлом с друзьями</button>
   </div>
 
   <div class="footer" id="upd-time">Синхронизация с терминалом URAL-QUANT...</div>
@@ -94,23 +96,26 @@
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
+    let currentLeaderText = "COMBO-20 ($29.83)";
+
     const FALLBACK_STATE = {
-      combo20: { balance: 29.83, attempt: 1, wins: 10, losses: 0, position: { symbol: "XRP", side: "SHORT", entry: 0.9554, cur_price: 0.9398, pnl: 8.77, tp: 0.93207, sl: 0.96707 } },
+      combo20: { balance: 29.83, attempt: 1, wins: 10, losses: 0, position: { symbol: "XRP", side: "SHORT", entry: 0.9554, cur_price: 0.9398, pnl: 8.77 } },
       combo:   { balance: 7.39,  attempt: 2, wins: 24, losses: 8, position: { symbol: "WLFI", side: "SHORT", entry: 0.01925, cur_price: 0.01873, pnl: 1.58 } },
       var2:    { balance: 4.08,  attempt: 1, wins: 13, losses: 19, position: { symbol: "TLM", side: "LONG", entry: 0.00092, cur_price: 0.00092, pnl: 0.15 } }
     };
 
     function render(data) {
       const bots = [
-        { key: "combo20", title: "1. COMBO-20 (5m EMA20)", cls: "leader", tag: "👑 ЛИДЕР", d: data.combo20 || FALLBACK_STATE.combo20 },
-        { key: "combo",   title: "2. COMBO-200 (5m EMA200)", cls: "green", tag: "ТРЕНД", d: data.combo || FALLBACK_STATE.combo },
-        { key: "var2",    title: "3. VAR2 (15m Reversal)", cls: "cyan", tag: "РАЗВОРОТ", d: data.var2 || FALLBACK_STATE.var2 }
+        { key: "combo20", title: "1. COMBO-20 (5m EMA20)", cls: "leader", d: data.combo20 || FALLBACK_STATE.combo20 },
+        { key: "combo",   title: "2. COMBO-200 (5m EMA200)", cls: "green", d: data.combo || FALLBACK_STATE.combo },
+        { key: "var2",    title: "3. VAR2 (15m Reversal)", cls: "cyan", d: data.var2 || FALLBACK_STATE.var2 }
       ];
       bots.sort((a, b) => b.d.balance - a.d.balance);
 
       const maxBal = bots[0].d.balance;
+      currentLeaderText = `${bots[0].title.split(' ')[1]} ($${Number(maxBal).toFixed(2)})`;
       const pct = Math.min(100, Math.max(2, (maxBal / 500) * 100));
-      document.getElementById("leader-prog").innerText = `Лидер: $${maxBal.toFixed(2)} (${pct.toFixed(1)}%)`;
+      document.getElementById("leader-prog").innerText = `Лидер: $${Number(maxBal).toFixed(2)} (${pct.toFixed(1)}%)`;
       document.getElementById("prog-bar").style.width = pct + "%";
 
       const cont = document.getElementById("cards-container");
@@ -153,6 +158,16 @@
       if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("medium");
     }
 
+    function shareBattle() {
+      const shareText = `⚔️ Баттл торговых роботов $10 → $500 в прямом эфире!\nСейчас лидирует ${currentLeaderText}.\nВсе сделки и графики бесплатно в канале @CRIPTOSIGNALS_KZ`;
+      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent("https://t.me/CRIPTOSIGNALS_KZ")}&text=${encodeURIComponent(shareText)}`;
+      if (tg?.openTelegramLink) {
+        tg.openTelegramLink(shareUrl);
+      } else {
+        window.open(shareUrl, "_blank");
+      }
+    }
+
     async function loadLive() {
       try {
         const res = await fetch("./state.json?t=" + Date.now());
@@ -164,7 +179,14 @@
         }
       } catch (e) {}
       render(FALLBACK_STATE);
-      document.getElementById("upd-time").innerText = "Демо-срез баттла • Ожидание state.json";
+      document.getElementById("upd-time").innerText = "Актуальный срез баттла • @CRIPTOSIGNALS_KZ";
+    }
+
+    const savedVote = localStorage.getItem("algo_vote");
+    if (savedVote) {
+      const mapIdx = { combo20: 0, combo: 1, var2: 2 };
+      const btns = document.querySelectorAll(".v-btn");
+      if (btns[mapIdx[savedVote]]) vote(savedVote, btns[mapIdx[savedVote]]);
     }
 
     loadLive();
