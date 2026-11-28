@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>3-WAY ALGO BATTLE | $10 → $500</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #121826;
+      --border: #1f2937;
+      --gold: #f59e0b;
+      --green: #10b981;
+      --cyan: #06b6d4;
+      --red: #ef4444;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; padding-bottom: 30px; }
+    .header { text-align: center; margin-bottom: 14px; }
+    .title { font-size: 20px; font-weight: 800; letter-spacing: 0.5px; }
+    .subtitle { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .progress-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 14px; }
+    .progress-labels { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+    .bar-bg { height: 10px; background: #1f2937; border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #10b981, #f59e0b); width: 6%; transition: width 0.5s ease; }
+
+    .card { background: var(--card); border: 1.5px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 12px; position: relative; }
+    .card.leader { border-color: var(--gold); box-shadow: 0 0 18px rgba(245, 158, 11, 0.18); }
+    .card.green { border-color: rgba(16, 185, 129, 0.45); }
+    .card.cyan { border-color: rgba(6, 182, 212, 0.45); }
+    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .bot-name { font-size: 15px; font-weight: 800; }
+    .badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: rgba(255,255,255,0.08); }
+    .badge.gold { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .stats-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+    .stats-row b { color: var(--text); font-size: 15px; }
+    .pos-box { background: rgba(0,0,0,0.28); border-radius: 10px; padding: 8px 10px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .long { color: var(--green); font-weight: 800; }
+    .short { color: var(--red); font-weight: 800; }
+
+    .vote-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+    .vote-title { font-size: 13px; font-weight: 700; margin-bottom: 8px; display: flex; justify-content: space-between; }
+    .vote-btns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .v-btn { background: #1f2937; color: var(--text); border: 1px solid #374151; border-radius: 10px; padding: 8px 4px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .v-btn.active { border-color: var(--gold); background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .btn { border: none; border-radius: 12px; padding: 12px; font-size: 13px; font-weight: 800; cursor: pointer; text-align: center; text-decoration: none; }
+    .btn-primary { background: linear-gradient(135deg, #10b981, #059669); color: #052e16; }
+    .btn-secondary { background: #1f2937; color: var(--text); border: 1px solid #374151; }
+    .footer { text-align: center; font-size: 11px; color: var(--muted); margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="title">⚔️ 3-WAY ALGO BATTLE</div>
+    <div class="subtitle">Разгон депозита $10 → $500 в прямом эфире • URAL-QUANT</div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-labels">
+      <span>Старт: $10</span>
+      <span id="leader-prog">Лидер: $29.83 (6.0%)</span>
+      <span>Цель: $500</span>
+    </div>
+    <div class="bar-bg"><div class="bar-fill" id="prog-bar"></div></div>
+  </div>
+
+  <div id="cards-container"></div>
+
+  <div class="vote-box">
+    <div class="vote-title">
+      <span>🎮 Твоя ставка (1000 PTS)</span>
+      <span id="vote-status" style="color:#fbbf24;">Выбери фаворита</span>
+    </div>
+    <div class="vote-btns">
+      <button class="v-btn" onclick="vote('combo20', this)">👑 COMBO-20</button>
+      <button class="v-btn" onclick="vote('combo', this)">⚡ COMBO-200</button>
+      <button class="v-btn" onclick="vote('var2', this)">🔄 VAR2-15m</button>
+    </div>
+  </div>
+
+  <div class="actions">
+    <a class="btn btn-secondary" href="https://t.me/CriptoSignals" target="_blank">📢 Канал сигналов</a>
+    <a class="btn btn-primary" href="https://www.binance.com/register?ref=521819153" target="_blank">📈 Binance -10%</a>
+  </div>
+
+  <div class="footer" id="upd-time">Синхронизация с терминалом URAL-QUANT...</div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    const FALLBACK_STATE = {
+      combo20: { balance: 29.83, attempt: 1, wins: 10, losses: 0, position: { symbol: "XRP", side: "SHORT", entry: 0.9554, cur_price: 0.9398, pnl: 8.77, tp: 0.93207, sl: 0.96707 } },
+      combo:   { balance: 7.39,  attempt: 2, wins: 24, losses: 8, position: { symbol: "WLFI", side: "SHORT", entry: 0.01925, cur_price: 0.01873, pnl: 1.58 } },
+      var2:    { balance: 4.08,  attempt: 1, wins: 13, losses: 19, position: { symbol: "TLM", side: "LONG", entry: 0.00092, cur_price: 0.00092, pnl: 0.15 } }
+    };
+
+    function render(data) {
+      const bots = [
+        { key: "combo20", title: "1. COMBO-20 (5m EMA20)", cls: "leader", tag: "👑 ЛИДЕР", d: data.combo20 || FALLBACK_STATE.combo20 },
+        { key: "combo",   title: "2. COMBO-200 (5m EMA200)", cls: "green", tag: "ТРЕНД", d: data.combo || FALLBACK_STATE.combo },
+        { key: "var2",    title: "3. VAR2 (15m Reversal)", cls: "cyan", tag: "РАЗВОРОТ", d: data.var2 || FALLBACK_STATE.var2 }
+      ];
+      bots.sort((a, b) => b.d.balance - a.d.balance);
+
+      const maxBal = bots[0].d.balance;
+      const pct = Math.min(100, Math.max(2, (maxBal / 500) * 100));
+      document.getElementById("leader-prog").innerText = `Лидер: $${maxBal.toFixed(2)} (${pct.toFixed(1)}%)`;
+      document.getElementById("prog-bar").style.width = pct + "%";
+
+      const cont = document.getElementById("cards-container");
+      cont.innerHTML = "";
+      bots.forEach((b, idx) => {
+        const d = b.d;
+        const tot = (d.wins || 0) + (d.losses || 0);
+        const wr = tot > 0 ? Math.round((d.wins / tot) * 100) : 100;
+        const mult = (d.balance / 10).toFixed(2);
+        const isTop = idx === 0;
+        let posHtml = `<span style="color:#9ca3af;">🔍 Сканирование рынка 5m...</span><span>--</span>`;
+        if (d.position) {
+          const p = d.position;
+          const sCls = p.side === "LONG" ? "long" : "short";
+          const pnl = Number(p.pnl || 0);
+          const pCol = pnl >= 0 ? "#10b981" : "#ef4444";
+          posHtml = `<span><b>${p.symbol}</b> <span class="${sCls}">${p.side}</span> @ ${p.entry}</span><span style="color:${pCol};font-weight:800;">${pnl >= 0 ? "+" : ""}$${pnl.toFixed(2)}</span>`;
+        }
+        cont.innerHTML += `
+          <div class="card ${isTop ? 'leader' : b.cls}">
+            <div class="card-top">
+              <div class="bot-name">${b.title}</div>
+              <div class="badge ${isTop ? 'gold' : ''}">${isTop ? '👑 ЛИДЕР' : 'Try #' + (d.attempt || 1)}</div>
+            </div>
+            <div class="stats-row">
+              <span>Баланс: <b>$${Number(d.balance).toFixed(2)}</b> (x${mult})</span>
+              <span>Счёт: <b>${d.wins}/${d.losses}</b> (${wr}%)</span>
+            </div>
+            <div class="pos-box">${posHtml}</div>
+          </div>`;
+      });
+    }
+
+    function vote(botKey, btn) {
+      localStorage.setItem("algo_vote", botKey);
+      document.querySelectorAll(".v-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const names = { combo20: "COMBO-20", combo: "COMBO-200", var2: "VAR2-15m" };
+      document.getElementById("vote-status").innerText = "Ставка 1000 PTS → " + names[botKey];
+      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("medium");
+    }
+
+    async function loadLive() {
+      try {
+        const res = await fetch("./state.json?t=" + Date.now());
+        if (res.ok) {
+          const st = await res.json();
+          render(st);
+          document.getElementById("upd-time").innerText = "Обновлено в реальном времени • " + new Date().toLocaleTimeString();
+          return;
+        }
+      } catch (e) {}
+      render(FALLBACK_STATE);
+      document.getElementById("upd-time").innerText = "Демо-срез баттла • Ожидание state.json";
+    }
+
+    loadLive();
+    setInterval(loadLive, 15000);
+  </script>
+</body>
+</html>
